@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Fabric mod (Java 21)
+    name: Build TuTor Client
     runs-on: ubuntu-latest
 
     steps:
@@ -30,10 +30,12 @@ jobs:
         run: |
           unzip -q Sources.zip -d source
           WRAPPER=$(find source -type f -name gradlew -print -quit)
+
           if [ -z "$WRAPPER" ]; then
-            echo "ERROR: gradlew not found in Sources.zip"
+            echo "ERROR: gradlew not found!"
             exit 1
           fi
+
           echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
 
       - name: Build mod
@@ -42,10 +44,12 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon clean build
 
-      - name: Upload mod JAR
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: TuTorClient-${{ github.sha }}
-          path: source/**/build/libs/*.jar
+          path: |
+            source/**/build/libs/*.jar
+            !source/**/build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 14
